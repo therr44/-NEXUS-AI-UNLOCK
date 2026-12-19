@@ -48,14 +48,14 @@ class MainActivity : AppCompatActivity() {
             gravity = Gravity.CENTER
         }
         val subtitle = TextView(this).apply {
-            text = "UNLOCK  /  IDENTITY CONSOLE"
-            textSize = 13f
+            text = "ระบบยืนยันตัวตนอัจฉริยะ"
+            textSize = 15f
             setTextColor(Color.LTGRAY)
             gravity = Gravity.CENTER
         }
         statusText = TextView(this).apply {
-            text = "SYSTEM READY\nยืนยันตัวตนภายในแอป"
-            textSize = 16f
+            text = "ระบบพร้อมใช้งาน\nยืนยันตัวตนภายในแอป"
+            textSize = 18f
             setTextColor(Color.WHITE)
             gravity = Gravity.CENTER
             setPadding(12, 40, 12, 40)
@@ -64,9 +64,9 @@ class MainActivity : AppCompatActivity() {
         root.addView(title, matchWrap())
         root.addView(subtitle, matchWrap())
         root.addView(statusText, matchWrap())
-        root.addView(makeButton("BIOMETRIC AUTHENTICATION") { authenticateBiometric() }, buttonParams())
-        root.addView(makeButton("VOICE PHRASE CONFIRMATION") { beginVoiceConfirmation() }, buttonParams())
-        root.addView(makeButton("AI RECOVERY ASSISTANT") { showRecoveryGuide() }, buttonParams())
+        root.addView(makeButton("ยืนยันตัวตนด้วยชีวมิติ") { authenticateBiometric() }, buttonParams())
+        root.addView(makeButton("ยืนยันด้วยวลีเสียง") { beginVoiceConfirmation() }, buttonParams())
+        root.addView(makeButton("ผู้ช่วยแนะนำการกู้คืน") { showRecoveryGuide() }, buttonParams())
 
         val note = TextView(this).apply {
             text = "หมายเหตุ: แอปนี้ยืนยันตัวตนเฉพาะภายในแอป ไม่สามารถปลดล็อกหน้าจอ Android หรือข้าม PIN / Pattern / Password / FRP ได้"
@@ -111,16 +111,16 @@ class MainActivity : AppCompatActivity() {
                     ContextCompat.getMainExecutor(this),
                     object : BiometricPrompt.AuthenticationCallback() {
                         override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-                            setStatus("ACCESS CONFIRMED\nยืนยันตัวตนสำเร็จ")
+                            setStatus("ยืนยันตัวตนสำเร็จ\nอนุญาตให้ใช้งานภายในแอป")
                             Toast.makeText(this@MainActivity, "ยืนยันตัวตนสำเร็จ", Toast.LENGTH_SHORT).show()
                         }
 
                         override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
-                            setStatus("AUTHENTICATION STOPPED\n$errString")
+                            setStatus("การยืนยันตัวตนหยุดลง\n$errString")
                         }
 
                         override fun onAuthenticationFailed() {
-                            setStatus("AUTHENTICATION FAILED\nลองอีกครั้ง")
+                            setStatus("ยืนยันตัวตนไม่สำเร็จ\nกรุณาลองอีกครั้ง")
                         }
                     }
                 )
@@ -157,20 +157,20 @@ class MainActivity : AppCompatActivity() {
         speechRecognizer?.destroy()
         speechRecognizer = SpeechRecognizer.createSpeechRecognizer(this)
         speechRecognizer?.setRecognitionListener(object : RecognitionListener {
-            override fun onReadyForSpeech(params: Bundle?) { setStatus("กำลังฟัง... พูดว่า: $voicePhrase") }
+            override fun onReadyForSpeech(params: Bundle?) { setStatus("กำลังฟัง... กรุณาพูดว่า: $voicePhrase") }
             override fun onBeginningOfSpeech() {}
             override fun onRmsChanged(rmsdB: Float) {}
             override fun onBufferReceived(buffer: ByteArray?) {}
-            override fun onEndOfSpeech() { setStatus("กำลังตรวจสอบคำพูด...") }
+            override fun onEndOfSpeech() { setStatus("กำลังตรวจสอบวลีเสียง...") }
             override fun onError(error: Int) { setStatus("ไม่สามารถรู้จำเสียงได้ กรุณาลองใหม่") }
             override fun onResults(results: Bundle?) {
                 val heard = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
                     ?.firstOrNull()?.lowercase(Locale.ROOT)?.trim().orEmpty()
                 if (heard == voicePhrase) {
-                    setStatus("ตรวจพบวลีเสียงแล้ว\nกำลังให้ยืนยันชีวมิติอีกครั้ง")
+                    setStatus("ตรวจพบวลีเสียงแล้ว\nกรุณายืนยันชีวมิติอีกครั้ง")
                     authenticateBiometric()
                 } else {
-                    setStatus("วลีไม่ตรงกัน\nกรุณาพูดว่า: $voicePhrase")
+                    setStatus("วลีเสียงไม่ตรงกัน\nกรุณาพูดว่า: $voicePhrase")
                 }
             }
             override fun onPartialResults(partialResults: Bundle?) {}
@@ -195,7 +195,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun showRecoveryGuide() {
         AlertDialog.Builder(this)
-            .setTitle("NEXUS AI Recovery Assistant")
+            .setTitle("ผู้ช่วยแนะนำการกู้คืน NEXUS AI")
             .setMessage(
                 "แนวทางกู้คืนอย่างเป็นทางการ:\n\n" +
                 "• หากลืม PIN / Pattern / Password ให้ใช้ขั้นตอนกู้คืนของผู้ผลิตอุปกรณ์\n" +
